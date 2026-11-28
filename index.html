@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PV Management PH — Solar EPC & PV Management</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f172a">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            solar: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            },
+            grid: {
+              850: '#0f172a',
+              900: '#0b1120',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & subtle utility polish */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+    }
+    .print-only-header {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-200 selection:text-slate-900">
+  <!-- App Shell -->
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden no-print"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out no-print">
+      <!-- Brand Logo Area -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-base tracking-tight text-white flex items-center gap-1.5">
+              HeliosGrid <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">PH</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Solar EPC & PV Management</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <div class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Operations & Finance</div>
+        <button data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Dashboard & Net Profit</span>
+        </button>
+
+        <button data-nav="quotes" onclick="switchTab('quotes')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Quotations & Projects</span>
+          </span>
+          <span id="sidebarProjectsBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 font-semibold">0</span>
+        </button>
+
+        <div class="pt-4 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Engineering & Stock</div>
+
+        <button data-nav="builds" onclick="switchTab('builds')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span>PV Builds & Brands</span>
+          </span>
+          <span id="sidebarBuildsBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">0</span>
+        </button>
+
+        <button data-nav="inventory" onclick="switchTab('inventory')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span>Inventory & BOS Stock</span>
+          </span>
+          <span id="sidebarLowStockBadge" class="hidden text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold">Low</span>
+        </button>
+
+        <button data-nav="setup" onclick="switchTab('setup')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>PV Installation Setup</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer: Currency & Exchange Rate -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950/50 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400">Display Currency</span>
+          <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+            <button id="btnCurrPHP" onclick="setCurrency('PHP')" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-all">₱ PHP</button>
+            <button id="btnCurrUSD" onclick="setCurrency('USD')" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-all">$ USD</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label for="fxRateInput" class="text-slate-400 whitespace-nowrap">1 USD = ₱</label>
+          <input id="fxRateInput" type="number" step="0.05" min="20" max="150" onchange="updateFxRate(this.value)" class="w-24 px-2 py-1 rounded-md bg-slate-800 border border-slate-700 text-amber-300 font-semibold text-right focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="text-[11px] text-slate-500 flex items-center justify-between">
+          <span>LocalStorage Active</span>
+          <span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Saved</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Dashboard & Net Profit</h1>
+            <p id="pageSubtitle" class="text-xs text-slate-500 hidden sm:block">Residential & Commercial PV EPC performance, margins, and cashflow</p>
+          </div>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-2">
+          <!-- Quick Currency Pill on Mobile/Tablet -->
+          <div class="lg:hidden inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+            <button onclick="setCurrency('PHP')" class="mobile-curr-php px-2.5 py-1 text-xs font-semibold rounded-lg">PHP</button>
+            <button onclick="setCurrency('USD')" class="mobile-curr-usd px-2.5 py-1 text-xs font-semibold rounded-lg">USD</button>
+          </div>
+
+          <button onclick="openNewQuoteModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-slate-950 font-semibold text-xs sm:text-sm shadow-sm transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>New Solar Quote</span>
+          </button>
+
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium text-xs sm:text-sm transition-all" title="Print Current View / Quotation">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span class="hidden sm:inline">Print</span>
+          </button>
+
+          <button onclick="confirmResetDemoData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-600 hover:text-rose-700 font-medium text-xs sm:text-sm transition-all" title="Reset Demo Data">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden md:inline">Reset Demo</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Print Header (Visible Only When Printing) -->
+      <div class="print-only-header p-6 border-b border-slate-300">
+        <div class="flex justify-between items-start">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">HeliosGrid PH Solar EPC Solutions</h2>
+            <p class="text-sm text-slate-600">Photovoltaic System Engineering, Net Metering & Commercial C&I Installation</p>
+            <p class="text-xs text-slate-500 mt-1">Calabarzon & Metro Manila, Philippines • ERC / DU Net-Metering Compliant</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <p class="font-semibold text-slate-800">Document Generated:</p>
+            <p id="printTimestamp"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main View Container -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-6">
+        <!-- TAB 1: DASHBOARD & NET PROFIT -->
+        <section id="tab-dashboard" class="tab-panel space-y-6">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-card">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Gross Revenue</span>
+                <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">₱/$</span>
+              </div>
+              <div id="kpiGrossRevenue" class="mt-2.5 text-2xl font-extrabold text-slate-900">₱0</div>
+              <p id="kpiRevenueSub" class="mt-1 text-xs text-slate-500">From approved & completed PV projects</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-card">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">COGS & BOS Cost</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">PV</span>
+              </div>
+              <div id="kpiCogs" class="mt-2.5 text-2xl font-extrabold text-slate-900">₱0</div>
+              <p id="kpiCogsSub" class="mt-1 text-xs text-slate-500">Panels, inverters, batteries & BOS</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-card">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Labor & Permits</span>
+                <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-sm">EPC</span>
+              </div>
+              <div id="kpiLaborPermits" class="mt-2.5 text-2xl font-extrabold text-slate-900">₱0</div>
+              <p id="kpiLaborSub" class="mt-1 text-xs text-slate-500">Crew install, engineering & DU/LGU</p>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 text-white shadow-md shadow-emerald-600/15 print-card">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-100">True Net Profit</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/20 text-xs font-bold" id="kpiNetMarginBadge">0.0%</span>
+              </div>
+              <div id="kpiNetProfit" class="mt-2.5 text-2xl font-extrabold text-white">₱0</div>
+              <p id="kpiNetProfitSub" class="mt-1 text-xs text-emerald-100">Net after COGS, labor, permits & tax</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-card">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Capacity Installed</span>
+                <span class="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center font-bold text-xs">kWp</span>
+              </div>
+              <div id="kpiCapacityKw" class="mt-2.5 text-2xl font-extrabold text-slate-900">0.0 kWp</div>
+              <p id="kpiProjectCounts" class="mt-1 text-xs text-slate-500">0 Active • 0 Completed</p>
+            </div>
+          </div>
+
+          <!-- Charts & Breakdown Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Revenue vs Cost vs Net Profit SVG Chart -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-card">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Financial Performance by Project</h2>
+                  <p class="text-xs text-slate-500">Comparison of Contract Price, Total Project Cost, and True Net Profit</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-medium">
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-blue-500"></span>Revenue</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-400"></span>Total Cost</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Net Profit</span>
+                </div>
+              </div>
+              <div id="projectProfitChartContainer" class="w-full overflow-x-auto">
+                <!-- Populated dynamically with responsive SVG -->
+              </div>
+            </div>
+
+            <!-- Segment & Cost Allocation Donut -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between print-card">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Cost & Profit Mix</h2>
+                <p class="text-xs text-slate-500">Breakdown of realized project revenue</p>
+              </div>
+              <div id="costMixDonutContainer" class="my-4 flex items-center justify-center">
+                <!-- Populated dynamically with SVG Donut -->
+              </div>
+              <div id="costMixLegend" class="space-y-2 text-xs border-t border-slate-100 pt-3">
+                <!-- Legend items -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Project Profit & Cost Ledger -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+            <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Project Profit & Cashflow Ledger</h2>
+                <p class="text-xs text-slate-500">Real-time profit computation including inventory COGS, installation labor, permits, discount & VAT</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="ledgerFilterStatus" onchange="renderDashboard()" class="text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700 focus:outline-none focus:border-amber-500">
+                  <option value="ALL">All Realized / Active</option>
+                  <option value="Completed">Completed Only</option>
+                  <option value="Approved">Approved / In Install</option>
+                  <option value="Quoted">Draft Quotes (Projected)</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Project / Client</th>
+                    <th class="py-3 px-4">System & Brand</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Revenue</th>
+                    <th class="py-3 px-4 text-right">BOS & Equip.</th>
+                    <th class="py-3 px-4 text-right">Labor & Permits</th>
+                    <th class="py-3 px-4 text-right">True Net Profit</th>
+                  </tr>
+                </thead>
+                <tbody id="profitLedgerBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Rows populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PV SYSTEM BUILDS & BRANDS -->
+        <section id="tab-builds" class="tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">PV System Builds & Brands Catalog</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Pre-engineered residential & commercial solar packages with itemized BOM, labor, permitting, and target margins</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="buildCategoryFilter" onchange="renderBuilds()" class="text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
+                <option value="ALL">All System Types</option>
+                <option value="Residential Grid-Tied">Residential Grid-Tied</option>
+                <option value="Residential Hybrid">Residential Hybrid (Battery)</option>
+                <option value="Commercial C&I">Commercial C&I</option>
+              </select>
+              <button onclick="openBuildModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm shadow-sm transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Add PV Build / Brand</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="buildsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Cards rendered via JS -->
+          </div>
+        </section>
+
+        <!-- TAB 3: INTERACTIVE QUOTATION & PROJECT BUILDER -->
+        <section id="tab-quotes" class="tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Quotations & Solar Projects</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Create proposals, customize BOM quantities, convert quotes to approved projects (auto-deducts stock), and mark installations complete</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="quoteStatusFilter" onchange="renderQuotesList()" class="text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
+                <option value="ALL">All Statuses</option>
+                <option value="Quoted">Quoted (Draft/Proposal)</option>
+                <option value="Approved">Approved (Stock Deducted)</option>
+                <option value="Completed">Completed & Commissioned</option>
+              </select>
+              <button onclick="openNewQuoteModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm shadow-sm transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Create Quotation</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="quotesListContainer" class="space-y-4">
+            <!-- Quote / Project cards rendered via JS -->
+          </div>
+        </section>
+
+        <!-- TAB 4: INVENTORY & BOS STOCK -->
+        <section id="tab-inventory" class="tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Solar Inventory & Balance of System (BOS)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Track PV modules, string/hybrid/micro inverters, batteries, mounting structures, DC/AC protection, and cables</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input id="inventorySearch" oninput="renderInventory()" type="text" placeholder="Search SKU, brand, item..." class="text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700 w-48 sm:w-60 focus:outline-none focus:border-amber-500" />
+              <select id="inventoryCategoryFilter" onchange="renderInventory()" class="text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
+                <option value="ALL">All Categories</option>
+                <option value="PV Modules">PV Modules</option>
+                <option value="Inverters">Inverters</option>
+                <option value="Batteries">Batteries</option>
+                <option value="Mounting">Mounting</option>
+                <option value="BOS & Protection">BOS & Protection</option>
+                <option value="Cables & Connectors">Cables & Connectors</option>
+              </select>
+              <button onclick="openInventoryModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-all">
+                <span>+ New Stock Item</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inventory Summary Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Total Stock Valuation (Cost)</span>
+              <div id="invTotalValue" class="text-xl font-extrabold text-slate-900 mt-1">₱0</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Low / Critical Stock Items</span>
+              <div id="invLowCount" class="text-xl font-extrabold text-rose-600 mt-1">0 items</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Stock Deductions Logged</span>
+              <div id="invDeductionCount" class="text-xl font-extrabold text-slate-900 mt-1">0 movements</div>
+            </div>
+          </div>
+
+          <!-- Inventory Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Item & Brand</th>
+                    <th class="py-3 px-4">Category</th>
+                    <th class="py-3 px-4 text-right">Unit Cost</th>
+                    <th class="py-3 px-4 text-right">In Stock</th>
+                    <th class="py-3 px-4 text-right">Reorder Pt.</th>
+                    <th class="py-3 px-4 text-right">Stock Value</th>
+                    <th class="py-3 px-4 text-center">Quick Adjust</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Stock Movement / Deduction Log -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Inventory Deduction & Restock History</h3>
+                <p class="text-xs text-slate-500">Automatic deductions occur when a quotation is approved into an active project</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-72">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-2.5 px-4">Date</th>
+                    <th class="py-2.5 px-4">Type</th>
+                    <th class="py-2.5 px-4">Item</th>
+                    <th class="py-2.5 px-4 text-right">Qty Change</th>
+                    <th class="py-2.5 px-4">Reference / Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="stockLogsBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PV INSTALLATION SETUP & CHECKLIST -->
+        <section id="tab-setup" class="tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">PV System Installation Setup & Commissioning</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Standardized engineering workflow for Philippine residential & commercial solar installations, DU/Meralco Net-Metering, LGU/ERC permits, and testing</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <label for="setupProjectSelect" class="text-xs font-semibold text-slate-600">Active Project:</label>
+              <select id="setupProjectSelect" onchange="renderInstallationSetup()" class="text-xs sm:text-sm font-semibold rounded-xl border border-amber-300 bg-amber-50/60 px-3.5 py-2 text-slate-900 focus:outline-none focus:border-amber-500">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left 2 Cols: Project Installation Checklist -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 id="setupProjectTitle" class="text-base font-bold text-slate-900">Installation Checklist</h3>
+                  <p id="setupProjectMeta" class="text-xs text-slate-500">Select a project to track milestones</p>
+                </div>
+                <div class="text-right">
+                  <span id="setupProgressPct" class="text-lg font-extrabold text-amber-600">0%</span>
+                  <div class="w-32 h-2 bg-slate-100 rounded-full overflow-hidden mt-1">
+                    <div id="setupProgressBar" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="checklistItemsContainer" class="space-y-2.5">
+                <!-- Checklist items rendered via JS -->
+              </div>
+            </div>
+
+            <!-- Right Col: EPC Cost & Permitting Defaults + Add Custom Step -->
+            <div class="space-y-6">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <h3 class="text-base font-bold text-slate-900">Add Custom Checklist Step</h3>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Phase</label>
+                    <select id="newStepPhase" class="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                      <option value="Site & Structural">Site & Structural</option>
+                      <option value="Permits & Net-Metering">Permits & Net-Metering</option>
+                      <option value="PV & Electrical Install">PV & Electrical Install</option>
+                      <option value="Testing & Handover">Testing & Handover</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Task / Requirement</label>
+                    <input id="newStepLabel" type="text" placeholder="e.g., LGU Building & Electrical Permit sign-off" class="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 px-3 py-2" />
+                  </div>
+                  <button onclick="addCustomChecklistStep()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-all">
+                    + Add Step to Project
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <h3 class="text-base font-bold text-slate-900">PH Solar Engineering Standards</h3>
+                <ul class="space-y-2.5 text-xs text-slate-600">
+                  <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="font-bold text-slate-800 block">1. Earthing & Lightning Protection</span>
+                    Dedicated grounding rod (&lt;5Ω target recommended), DC/AC Surge Protection Devices (Type II SPD), and proper equipment bonding.
+                  </li>
+                  <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="font-bold text-slate-800 block">2. Net-Metering (DU / Meralco / Coop)</span>
+                    Bi-directional meter application, distribution impact study (for larger C&I), PEC compliance, and inspection clearance.
+                  </li>
+                  <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="font-bold text-slate-800 block">3. Pre-Commissioning & IV/Insulation</span>
+                    Open-circuit voltage (Voc) & short-circuit current (Isc) string verification, insulation resistance check, and anti-islanding test.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: CREATE / EDIT QUOTATION & PROJECT BUILDER -->
+  <div id="quoteModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl my-auto overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="quoteModalTitle" class="text-base sm:text-lg font-bold">Interactive Solar Quotation & Project Builder</h3>
+          <p class="text-xs text-slate-400">Configure system capacity, BOM quantities, labor, permits, and live net profit</p>
+        </div>
+        <button onclick="closeQuoteModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="quoteForm" onsubmit="saveQuoteForm(event)" class="p-5 sm:p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="qmEditId" />
+
+        <!-- Client & Project Type -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Client / Business Name *</label>
+            <input id="qmClientName" required type="text" placeholder="e.g., Santos Residence" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Location / City</label>
+            <input id="qmLocation" type="text" placeholder="e.g., Lipa, Batangas" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Project Category</label>
+            <select id="qmCategory" onchange="onQuoteCategoryChange()" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:border-amber-500">
+              <option value="Residential Grid-Tied">Residential Grid-Tied</option>
+              <option value="Residential Hybrid">Residential Hybrid (Battery)</option>
+              <option value="Commercial C&I">Commercial C&I</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Project Status</label>
+            <select id="qmStatus" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:border-amber-500">
+              <option value="Quoted">Quoted (Proposal)</option>
+              <option value="Approved">Approved (Deduct Stock)</option>
+              <option value="Completed">Completed & Installed</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Preset PV Build Selector -->
+        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-amber-900">Load from Pre-Configured PV System Build / Brand</label>
+            <span class="text-xs text-amber-800">Selecting a build populates recommended BOM & pricing (still customizable)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <select id="qmBuildSelect" onchange="applyPresetBuildToQuote()" class="w-full text-sm rounded-xl border border-amber-300 bg-white px-3 py-2 font-medium text-slate-800 focus:outline-none focus:border-amber-500">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+            <div>
+              <label class="sr-only">System Capacity kWp</label>
+              <div class="flex items-center gap-2 bg-white border border-amber-300 rounded-xl px-3 py-2">
+                <span class="text-xs font-semibold text-slate-500">Size:</span>
+                <input id="qmSystemKw" type="number" step="0.1" min="1" max="2000" oninput="recalcQuotePreview()" class="w-full text-sm font-bold text-slate-900 focus:outline-none" />
+                <span class="text-xs font-bold text-amber-700">kWp</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOM Lines Editor -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-800">Bill of Materials (Linked to Inventory)</h4>
+            <button type="button" onclick="addQuoteBomRow()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+              + Add BOM Line
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                  <th class="py-2 px-3">Inventory Item</th>
+                  <th class="py-2 px-3 text-right w-28">Qty Needed</th>
+                  <th class="py-2 px-3 text-right w-28">In Stock</th>
+                  <th class="py-2 px-3 text-right w-32">Unit Cost</th>
+                  <th class="py-2 px-3 text-right w-32">Line Cost</th>
+                  <th class="py-2 px-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody id="qmBomBody" class="divide-y divide-slate-100 text-sm">
+                <!-- BOM rows rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Labor, Permits, Pricing & Tax -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Installation Labor (PHP)</label>
+            <input id="qmLaborPhp" type="number" step="100" min="0" oninput="recalcQuotePreview()" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Permits / Net-Metering (PHP)</label>
+            <input id="qmPermitPhp" type="number" step="100" min="0" oninput="recalcQuotePreview()" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Profit Margin (%)</label>
+            <input id="qmMarginPct" type="number" step="0.5" min="-20" max="85" oninput="recalcQuoteFromMargin()" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 font-semibold text-emerald-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Client Quote Price (PHP)</label>
+            <input id="qmSellPricePhp" type="number" step="500" min="0" oninput="recalcQuotePreview()" class="w-full text-sm rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 font-bold text-slate-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Discount (PHP)</label>
+            <input id="qmDiscountPhp" type="number" step="100" min="0" oninput="recalcQuotePreview()" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">VAT / Tax Rate (%)</label>
+            <input id="qmTaxPct" type="number" step="0.5" min="0" max="25" oninput="recalcQuotePreview()" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Scope</label>
+            <input id="qmNotes" type="text" placeholder="e.g., Dual-MPPT string, 12% VAT included" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <!-- Live Financial Summary Box -->
+        <div class="p-4 rounded-2xl bg-slate-900 text-white grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div>
+            <span class="text-[11px] text-slate-400 block">Total BOM Cost</span>
+            <span id="qmPreviewBom" class="text-sm sm:text-base font-bold text-amber-300">₱0</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block">Labor + Permits</span>
+            <span id="qmPreviewOps" class="text-sm sm:text-base font-bold text-slate-200">₱0</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block">Total EPC Cost</span>
+            <span id="qmPreviewTotalCost" class="text-sm sm:text-base font-bold text-rose-300">₱0</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block">Net Client Total</span>
+            <span id="qmPreviewClientTotal" class="text-sm sm:text-base font-bold text-blue-300">₱0</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block">Projected Net Profit</span>
+            <span id="qmPreviewNetProfit" class="text-sm sm:text-base font-bold text-emerald-400">₱0</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeQuoteModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold shadow-sm">Save Quotation / Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT PV SYSTEM BUILD & BRAND -->
+  <div id="buildModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-3 sm:p-5 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl my-auto overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="buildModalTitle" class="text-base sm:text-lg font-bold">PV System Build & Brand Configuration</h3>
+        <button onclick="closeBuildModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="buildForm" onsubmit="saveBuildForm(event)" class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="bmEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Package Name *</label>
+            <input id="bmName" required type="text" placeholder="e.g., 10 kWp Huawei SUN2000 Hybrid" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Inverter / Module Brand *</label>
+            <input id="bmBrand" required type="text" placeholder="e.g., Huawei + LONGi Hi-MO" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="bmCategory" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="Residential Grid-Tied">Residential Grid-Tied</option>
+              <option value="Residential Hybrid">Residential Hybrid</option>
+              <option value="Commercial C&I">Commercial C&I</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Capacity (kWp)</label>
+            <input id="bmKw" type="number" step="0.1" min="0.5" required class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Recommended Price (PHP)</label>
+            <input id="bmSellPricePhp" type="number" step="500" min="0" required class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 font-semibold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Installation Labor (PHP)</label>
+            <input id="bmLaborPhp" type="number" step="500" min="0" required class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Permits / Net-Metering (PHP)</label>
+            <input id="bmPermitPhp" type="number" step="500" min="0" required class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">Included BOM Items</label>
+            <button type="button" onclick="addBuildBomRow()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+ Add Component</button>
+          </div>
+          <div id="bmBomRows" class="space-y-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Engineering Highlights</label>
+          <textarea id="bmNotes" rows="2" placeholder="MPPT count, warranty terms, backup load capability..." class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2"></textarea>
+        </div>
+        <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeBuildModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold">Save Build</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD / EDIT INVENTORY ITEM -->
+  <div id="inventoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="invModalTitle" class="text-base sm:text-lg font-bold">Inventory & BOS Item</h3>
+        <button onclick="closeInventoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="inventoryForm" onsubmit="saveInventoryForm(event)" class="p-5 sm:p-6 space-y-4">
+        <input type="hidden" id="imEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Item Name *</label>
+            <input id="imName" required type="text" placeholder="e.g., 585W N-Type TOPCon Bifacial" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Brand / Spec</label>
+            <input id="imBrand" type="text" placeholder="e.g., Jinko / LONGi" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="imCategory" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="PV Modules">PV Modules</option>
+              <option value="Inverters">Inverters</option>
+              <option value="Batteries">Batteries</option>
+              <option value="Mounting">Mounting</option>
+              <option value="BOS & Protection">BOS & Protection</option>
+              <option value="Cables & Connectors">Cables & Connectors</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit (pcs, set, roll, box)</label>
+            <input id="imUnit" type="text" value="pcs" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Cost (PHP) *</label>
+            <input id="imUnitCostPhp" required type="number" step="10" min="0" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Stock Qty *</label>
+            <input id="imQty" required type="number" step="1" min="0" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Reorder Level *</label>
+            <input id="imReorder" required type="number" step="1" min="0" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeInventoryModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none no-print"></div>
+
+  <script>
+    /**
+     * HeliosGrid PH — Solar EPC & PV Management System
+     * Single-file application with full localStorage persistence, PHP/USD live currency switching,
+     * pre-configured PV system builds & brands, interactive quotation builder, automatic inventory
+     * deduction upon project approval, installation checklist tracking, and true net profit ledger.
+     */
+
+    const STORAGE_KEY = 'heliosgrid_ph_state_v1';
+
+    // Default standardized PV installation checklist steps tailored for PH solar EPCs
+    const DEFAULT_CHECKLIST_TEMPLATE = [
+      { phase: 'Site & Structural', task: 'On-site solar irradiance & shadow/obstruction survey (roof azimuth & tilt)', done: false },
+      { phase: 'Site & Structural', task: 'Roof structural integrity, purlin/truss spacing & wind-load check', done: false },
+      { phase: 'Permits & Net-Metering', task: 'LGU Building / Electrical Permit & Distribution Utility (Meralco / Electric Coop) application', done: false },
+      { phase: 'Permits & Net-Metering', task: 'ERC / Net-Metering bi-directional meter & interconnection compliance check', done: false },
+      { phase: 'PV & Electrical Install', task: 'Mounting rails, mid/end clamps & flashing installation with waterproofing', done: false },
+      { phase: 'PV & Electrical Install', task: 'PV module array mounting, DC string wiring, MC4 crimping & combiner/DC isolator setup', done: false },
+      { phase: 'PV & Electrical Install', task: 'Inverter / Hybrid battery mounting, AC breaker panel, Type II SPD & dedicated earthing rod', done: false },
+      { phase: 'Testing & Handover', task: 'Voc / Isc string measurements, insulation resistance & grid anti-islanding test', done: false },
+      { phase: 'Testing & Handover', task: 'Monitoring app setup, client walkthrough, O&M manual & warranty handover', done: false }
+    ];
+
+    function getSeedData() {
+      return {
+        settings: {
+          currency: 'PHP',
+          fxRate: 58.50,
+          activeTab: 'dashboard',
+          selectedSetupProjectId: 'PRJ-1001'
+        },
+        inventory: [
+          { id: 'INV-PNL-585', name: '585W N-Type TOPCon Bifacial Module', brand: 'LONGi Hi-MO 7 / Jinko', category: 'PV Modules', unit: 'pcs', unitCostPhp: 6850, qty: 140, reorderLevel: 24 },
+          { id: 'INV-PNL-620', name: '620W Commercial N-Type Module', brand: 'Canadian Solar / Trina', category: 'PV Modules', unit: 'pcs', unitCostPhp: 7400, qty: 120, reorderLevel: 30 },
+          { id: 'INV-INV-HUA-6K', name: '6kW Single-Phase Grid-Tied Inverter', brand: 'Huawei SUN2000-6KTL-L1', category: 'Inverters', unit: 'pcs', unitCostPhp: 46500, qty: 9, reorderLevel: 3 },
+          { id: 'INV-INV-DEY-8K', name: '8kW Single-Phase Hybrid Inverter', brand: 'Deye SUN-8K-SG01LP1-EU', category: 'Inverters', unit: 'pcs', unitCostPhp: 79000, qty: 6, reorderLevel: 2 },
+          { id: 'INV-INV-SNG-30K', name: '30kW Three-Phase C&I String Inverter', brand: 'Sungrow SG30CX-P2', category: 'Inverters', unit: 'pcs', unitCostPhp: 158000, qty: 4, reorderLevel: 1 },
+          { id: 'INV-INV-ENP-IQ8', name: 'IQ8M Microinverter (325W AC)', brand: 'Enphase Energy', category: 'Inverters', unit: 'pcs', unitCostPhp: 7950, qty: 28, reorderLevel: 10 },
+          { id: 'INV-BAT-5K', name: '5.12kWh 51.2V LiFePO4 Rack Battery', brand: 'Pylontech / Deye BOS', category: 'Batteries', unit: 'pcs', unitCostPhp: 68000, qty: 10, reorderLevel: 3 },
+          { id: 'INV-MNT-RAIL', name: 'Anodized Aluminum Rail & Clamps Kit (per kW)', brand: 'SolarRoof PH', category: 'Mounting', unit: 'set', unitCostPhp: 2400, qty: 185, reorderLevel: 30 },
+          { id: 'INV-BOS-DCAC', name: 'DC/AC Combiner, Breakers & Type II SPD Box', brand: 'CHINT / Schneider BOS', category: 'BOS & Protection', unit: 'set', unitCostPhp: 11500, qty: 18, reorderLevel: 5 },
+          { id: 'INV-CBL-PV4', name: '4mm² TUV Solar PV Cable + MC4 Kit (100m)', brand: 'Helukabel / TopCable', category: 'Cables & Connectors', unit: 'roll', unitCostPhp: 6400, qty: 16, reorderLevel: 4 },
+          { id: 'INV-CBL-AC3P', name: 'THHN Copper Feeder, Conduit & Grounding Kit', brand: 'Phelps Dodge / Local', category: 'Cables & Connectors', unit: 'set', unitCostPhp: 14500, qty: 12, reorderLevel: 3 }
+        ],
+        builds: [
+          {
+            id: 'BLD-HUA-6KW',
+            name: '6.4 kWp Residential Grid-Tied Package',
+            brand: 'Huawei SUN2000 + LONGi 585W',
+            category: 'Residential Grid-Tied',
+            kw: 6.4,
+            laborPhp: 38000,
+            permitPhp: 28000,
+            sellPricePhp: 338000,
+            bom: [
+              { itemId: 'INV-PNL-585', qty: 11 },
+              { itemId: 'INV-INV-HUA-6K', qty: 1 },
+              { itemId: 'INV-MNT-RAIL', qty: 6 },
+              { itemId: 'INV-BOS-DCAC', qty: 1 },
+              { itemId: 'INV-CBL-PV4', qty: 1 },
+              { itemId: 'INV-CBL-AC3P', qty: 1 }
+            ],
+            notes: 'Ideal for ₱7,500–₱10,500 monthly electric bills; net-metering ready with AFCI & PID recovery.'
+          },
+          {
+            id: 'BLD-DEY-8KW-HYB',
+            name: '8.2 kWp Hybrid + 10.2kWh Battery Backup',
+            brand: 'Deye Hybrid + LiFePO4 + LONGi 585W',
+            category: 'Residential Hybrid',
+            kw: 8.2,
+            laborPhp: 48000,
+            permitPhp: 32000,
+            sellPricePhp: 568000,
+            bom: [
+              { itemId: 'INV-PNL-585', qty: 14 },
+              { itemId: 'INV-INV-DEY-8K', qty: 1 },
+              { itemId: 'INV-BAT-5K', qty: 2 },
+              { itemId: 'INV-MNT-RAIL', qty: 8 },
+              { itemId: 'INV-BOS-DCAC', qty: 1 },
+              { itemId: 'INV-CBL-PV4', qty: 2 },
+              { itemId: 'INV-CBL-AC3P', qty: 1 }
+            ],
+            notes: 'Seamless brownout switchover (<10ms) with dual MPPT and expandable LiFePO4 storage.'
+          },
+          {
+            id: 'BLD-ENP-5KW',
+            name: '5.85 kWp Microinverter Shade-Tolerant Build',
+            brand: 'Enphase IQ8M + 585W Bifacial',
+            category: 'Residential Grid-Tied',
+            kw: 5.85,
+            laborPhp: 42000,
+            permitPhp: 28000,
+            sellPricePhp: 396000,
+            bom: [
+              { itemId: 'INV-PNL-585', qty: 10 },
+              { itemId: 'INV-INV-ENP-IQ8', qty: 10 },
+              { itemId: 'INV-MNT-RAIL', qty: 6 },
+              { itemId: 'INV-BOS-DCAC', qty: 1 },
+              { itemId: 'INV-CBL-PV4', qty: 1 },
+              { itemId: 'INV-CBL-AC3P', qty: 1 }
+            ],
+            notes: 'Module-level monitoring and independent per-panel operation for multi-angle or shaded roofs.'
+          },
+          {
+            id: 'BLD-SNG-30KW-CI',
+            name: '29.76 kWp Commercial 3-Phase C&I System',
+            brand: 'Sungrow SG30CX + Canadian Solar 620W',
+            category: 'Commercial C&I',
+            kw: 29.76,
+            laborPhp: 135000,
+            permitPhp: 85000,
+            sellPricePhp: 1295000,
+            bom: [
+              { itemId: 'INV-PNL-620', qty: 48 },
+              { itemId: 'INV-INV-SNG-30K', qty: 1 },
+              { itemId: 'INV-MNT-RAIL', qty: 30 },
+              { itemId: 'INV-BOS-DCAC', qty: 2 },
+              { itemId: 'INV-CBL-PV4', qty: 4 },
+              { itemId: 'INV-CBL-AC3P', qty: 2 }
+            ],
+            notes: 'Built for warehouses, cold storage, clinics, and retail spaces with 3-phase 230V/400V grid tie.'
+          }
+        ],
+        projects: [
+          {
+            id: 'PRJ-1001',
+            clientName: 'Dela Cruz Family Residence',
+            location: 'Sta. Rosa, Laguna',
+            category: 'Residential Grid-Tied',
+            status: 'Completed',
+            createdAt: '2026-09-14',
+            buildId: 'BLD-HUA-6KW',
+            buildLabel: '6.4 kWp Huawei SUN2000 + LONGi 585W',
+            systemKw: 6.4,
+            bom: [
+              { itemId: 'INV-PNL-585', qty: 11 },
+              { itemId: 'INV-INV-HUA-6K', qty: 1 },
+              { itemId: 'INV-MNT-RAIL', qty: 6 },
+              { itemId: 'INV-BOS-DCAC', qty: 1 },
+              { itemId: 'INV-CBL-PV4', qty: 1 },
+              { itemId: 'INV-CBL-AC3P', qty: 1 }
+            ],
+            laborPhp: 38000,
+            permitPhp: 28000,
+            sellPricePhp: 338000,
+            discountPhp: 8000,
+            taxPct: 0,
+            notes: 'Net-metering approved; ~820 kWh/month estimated generation.',
+            stockDeducted: true,
+            checklist: DEFAULT_CHECKLIST_TEMPLATE.map((s) => ({ ...s, done: true }))
+          },
+          {
+            id: 'PRJ-1002',
+            clientName: 'Calabarzon ColdPack Logistics',
+            location: 'Sto. Tomas, Batangas',
+            category: 'Commercial C&I',
+            status: 'Approved',
+            createdAt: '2026-11-05',
+            buildId: 'BLD-SNG-30KW-CI',
+            buildLabel: '29.76 kWp Sungrow SG30CX + Canadian Solar 620W',
+            systemKw: 29.76,
+            bom: [
+              { itemId: 'INV-PNL-620', qty: 48 },
+              { itemId: 'INV-INV-SNG-30K', qty: 1 },
+              { itemId: 'INV-MNT-RAIL', qty: 30 },
+              { itemId: 'INV-BOS-DCAC', qty: 2 },
+              { itemId: 'INV-CBL-PV4', qty: 4 },
+              { itemId: 'INV-CBL-AC3P', qty: 2 }
+            ],
+            laborPhp: 135000,
+            permitPhp: 85000,
+            sellPricePhp: 1295000,
+            discountPhp: 25000,
+            taxPct: 0,
+            notes: 'Daytime compressor load offset; structural roof inspection passed.',
+            stockDeducted: true,
+            checklist: DEFAULT_CHECKLIST_TEMPLATE.map((s, idx) => ({ ...s, done: idx < 5 }))
+          },
+          {
+            id: 'PRJ-1003',
+            clientName: 'Mendoza Backup Villa',
+            location: 'Tagaytay City, Cavite',
+            category: 'Residential Hybrid',
+            status: 'Quoted',
+            createdAt: '2026-11-24',
+            buildId: 'BLD-DEY-8KW-HYB',
+            buildLabel: '8.2 kWp Deye Hybrid + LiFePO4 + LONGi 585W',
+            systemKw: 8.2,
+            bom: [
+              { itemId: 'INV-PNL-585', qty: 14 },
+              { itemId: 'INV-INV-DEY-8K', qty: 1 },
+              { itemId: 'INV-BAT-5K', qty: 2 },
+              { itemId: 'INV-MNT-RAIL', qty: 8 },
+              { itemId: 'INV-BOS-DCAC', qty: 1 },
+              { itemId: 'INV-CBL-PV4', qty: 2 },
+              { itemId: 'INV-CBL-AC3P', qty: 1 }
+            ],
+            laborPhp: 48000,
+            permitPhp: 32000,
+            sellPricePhp: 568000,
+            discountPhp: 0,
+            taxPct: 0,
+            notes: 'Awaiting client sign-off on 10.24kWh battery backup allocation.',
+            stockDeducted: false,
+            checklist: DEFAULT_CHECKLIST_TEMPLATE.map((s) => ({ ...s, done: false }))
+          }
+        ],
+        stockLogs: [
+          { date: '2026-09-14', type: 'DEDUCTION', itemId: 'INV-PNL-585', itemName: '585W N-Type TOPCon Bifacial Module', qtyDelta: -11, ref: 'PRJ-1001 (Dela Cruz Family Residence)' },
+          { date: '2026-09-14', type: 'DEDUCTION', itemId: 'INV-INV-HUA-6K', itemName: '6kW Single-Phase Grid-Tied Inverter', qtyDelta: -1, ref: 'PRJ-1001 (Dela Cruz Family Residence)' },
+          { date: '2026-11-05', type: 'DEDUCTION', itemId: 'INV-PNL-620', itemName: '620W Commercial N-Type Module', qtyDelta: -48, ref: 'PRJ-1002 (Calabarzon ColdPack Logistics)' },
+          { date: '2026-11-05', type: 'DEDUCTION', itemId: 'INV-INV-SNG-30K', itemName: '30kW Three-Phase C&I String Inverter', qtyDelta: -1, ref: 'PRJ-1002 (Calabarzon ColdPack Logistics)' }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seeded = getSeedData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+          return seeded;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          ...getSeedData(),
+          ...parsed,
+          settings: { ...getSeedData().settings, ...(parsed.settings || {}) }
+        };
+      } catch (err) {
+        console.error('Failed to load state from localStorage:', err);
+        return getSeedData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSidebarBadges();
+      } catch (err) {
+        console.error('Failed to save state:', err);
+        showToast('Storage warning: could not persist data.', 'error');
+      }
+    }
+
+    function confirmResetDemoData() {
+      // Custom non-blocking inline confirmation toast/banner inside modal or toast
+      const fresh = getSeedData();
+      state = fresh;
+      saveState();
+      renderAll();
+      showToast('Demo data restored to default Philippine residential & commercial solar records.', 'success');
+    }
+
+    // Currency & Formatting Helpers
+    function setCurrency(curr) {
+      state.settings.currency = curr === 'USD' ? 'USD' : 'PHP';
+      saveState();
+      syncCurrencyControls();
+      renderAll();
+    }
+
+    function updateFxRate(val) {
+      const rate = parseFloat(val);
+      if (!isNaN(rate) && rate >= 20 && rate <= 200) {
+        state.settings.fxRate = rate;
+        saveState();
+        renderAll();
+        showToast(`Exchange rate updated: 1 USD = ₱${rate.toFixed(2)}`, 'info');
+      } else {
+        document.getElementById('fxRateInput').value = state.settings.fxRate.toFixed(2);
+      }
+    }
+
+    function syncCurrencyControls() {
+      const curr = state.settings.currency;
+      const fxInput = document.getElementById('fxRateInput');
+      if (fxInput) fxInput.value = Number(state.settings.fxRate).toFixed(2);
+
+      const phpBtn = document.getElementById('btnCurrPHP');
+      const usdBtn = document.getElementById('btnCurrUSD');
+      if (phpBtn && usdBtn) {
+        if (curr === 'PHP') {
+          phpBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-500 text-slate-950 shadow-xs';
+          usdBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white';
+        } else {
+          usdBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-500 text-slate-950 shadow-xs';
+          phpBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white';
+        }
+      }
+
+      document.querySelectorAll('.mobile-curr-php').forEach((el) => {
+        el.className = `mobile-curr-php px-2.5 py-1 text-xs font-semibold rounded-lg ${curr === 'PHP' ? 'bg-amber-500 text-slate-950' : 'text-slate-600'}`;
+      });
+      document.querySelectorAll('.mobile-curr-usd').forEach((el) => {
+        el.className = `mobile-curr-usd px-2.5 py-1 text-xs font-semibold rounded-lg ${curr === 'USD' ? 'bg-amber-500 text-slate-950' : 'text-slate-600'}`;
+      });
+    }
+
+    function formatMoney(amountPhp, compact = false) {
+      const num = Number(amountPhp) || 0;
+      const rate = Number(state.settings.fxRate) || 58.5;
+      if (state.settings.currency === 'USD') {
+        const usd = num / rate;
+        if (compact && Math.abs(usd) >= 1000) {
+          return '$' + (usd / 1000).toFixed(1) + 'k';
+        }
+        return '$' + usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      if (compact && Math.abs(num) >= 1000000) {
+        return '₱' + (num / 1000000).toFixed(2) + 'M';
+      }
+      if (compact && Math.abs(num) >= 1000) {
+        return '₱' + Math.round(num / 1000).toLocaleString('en-PH') + 'k';
+      }
+      return '₱' + num.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    // Financial Computation Helpers
+    function getInventoryItem(itemId) {
+      return state.inventory.find((i) => i.id === itemId) || null;
+    }
+
+    function computeBomCostPhp(bom = []) {
+      return (bom || []).reduce((sum, line) => {
+        const item = getInventoryItem(line.itemId);
+        const unitCost = item ? Number(item.unitCostPhp) : 0;
+        const qty = Number(line.qty) || 0;
+        return sum + unitCost * qty;
+      }, 0);
+    }
+
+    function computeProjectFinancials(proj) {
+      const bomCost = computeBomCostPhp(proj.bom);
+      const labor = Number(proj.laborPhp) || 0;
+      const permit = Number(proj.permitPhp) || 0;
+      const totalCost = bomCost + labor + permit;
+
+      const grossQuote = Number(proj.sellPricePhp) || 0;
+      const discount = Number(proj.discountPhp) || 0;
+      const subtotalAfterDiscount = Math.max(0, grossQuote - discount);
+      const taxPct = Number(proj.taxPct) || 0;
+      const taxAmount = subtotalAfterDiscount * (taxPct / 100);
+      const clientTotal = subtotalAfterDiscount + taxAmount;
+
+      // True net profit: net realized revenue minus BOM COGS, installation labor, permits & discounts
+      const netProfit = subtotalAfterDiscount - totalCost;
+      const netMarginPct = subtotalAfterDiscount > 0 ? (netProfit / subtotalAfterDiscount) * 100 : 0;
+
+      return {
+        bomCost,
+        labor,
+        permit,
+        totalCost,
+        grossQuote,
+        discount,
+        subtotalAfterDiscount,
+        taxAmount,
+        clientTotal,
+        netProfit,
+        netMarginPct
+      };
+    }
+
+    function computeBuildFinancials(build) {
+      const bomCost = computeBomCostPhp(build.bom);
+      const labor = Number(build.laborPhp) || 0;
+      const permit = Number(build.permitPhp) || 0;
+      const totalCost = bomCost + labor + permit;
+      const sellPrice = Number(build.sellPricePhp) || 0;
+      const netProfit = sellPrice - totalCost;
+      const marginPct = sellPrice > 0 ? (netProfit / sellPrice) * 100 : 0;
+      return { bomCost, labor, permit, totalCost, sellPrice, netProfit, marginPct };
+    }
+
+    // Navigation & Sidebar
+    function toggleMobileSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobileBackdrop');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabName) {
+      state.settings.activeTab = tabName;
+      saveState();
+
+      const metaMap = {
+        dashboard: {
+          title: 'Dashboard & Net Profit',
+          sub: 'Residential & Commercial PV EPC performance, margins, and cashflow'
+        },
+        builds: {
+          title: 'PV System Builds & Brands',
+          sub: 'Pre-configured residential & commercial solar packages with itemized BOM costing'
+        },
+        quotes: {
+          title: 'Quotations & Solar Projects',
+          sub: 'Interactive solar quoting, BOM customization, inventory deduction & project tracking'
+        },
+        inventory: {
+          title: 'Inventory & BOS Stock',
+          sub: 'Solar panels, inverters, batteries, mounting & protection stock control'
+        },
+        setup: {
+          title: 'PV Installation Setup & Checklist',
+          sub: 'Site survey, DU/Meralco & LGU/ERC permitting, string/earthing & commissioning'
+        }
+      };
+
+      const meta = metaMap[tabName] || metaMap.dashboard;
+      document.getElementById('pageTitle').textContent = meta.title;
+      document.getElementById('pageSubtitle').textContent = meta.sub;
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = `nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left ${
+          active
+            ? 'bg-amber-500 text-slate-950 font-semibold shadow-sm'
+            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        }`;
+      });
+
+      toggleMobileSidebar(false);
+      renderCurrentTab();
+    }
+
+    function updateSidebarBadges() {
+      const projBadge = document.getElementById('sidebarProjectsBadge');
+      const buildsBadge = document.getElementById('sidebarBuildsBadge');
+      const lowBadge = document.getElementById('sidebarLowStockBadge');
+
+      if (projBadge) projBadge.textContent = state.projects.length;
+      if (buildsBadge) buildsBadge.textContent = state.builds.length;
+
+      const lowCount = state.inventory.filter((i) => Number(i.qty) <= Number(i.reorderLevel)).length;
+      if (lowBadge) {
+        if (lowCount > 0) {
+          lowBadge.textContent = `${lowCount} Low`;
+          lowBadge.classList.remove('hidden');
+        } else {
+          lowBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderAll() {
+      syncCurrencyControls();
+      updateSidebarBadges();
+      renderDashboard();
+      renderBuilds();
+      renderQuotesList();
+      renderInventory();
+      renderInstallationSetup();
+      const ts = document.getElementById('printTimestamp');
+      if (ts) ts.textContent = new Date().toLocaleString();
+    }
+
+    function renderCurrentTab() {
+      const tab = state.settings.activeTab || 'dashboard';
+      if (tab === 'dashboard') renderDashboard();
+      else if (tab === 'builds') renderBuilds();
+      else if (tab === 'quotes') renderQuotesList();
+      else if (tab === 'inventory') renderInventory();
+      else if (tab === 'setup') renderInstallationSetup();
+    }
+
+    // TAB 1: DASHBOARD & NET PROFIT
+    function renderDashboard() {
+      const filterEl = document.getElementById('ledgerFilterStatus');
+      const filter = filterEl ? filterEl.value : 'ALL';
+
+      // Realized projects = Approved or Completed (where contract is active/fulfilled)
+      const realizedProjects = state.projects.filter((p) => p.status === 'Approved' || p.status === 'Completed');
+
+      let grossRevenue = 0;
+      let totalBom = 0;
+      let totalLaborPermits = 0;
+      let totalNetProfit = 0;
+      let totalKw = 0;
+
+      realizedProjects.forEach((p) => {
+        const fin = computeProjectFinancials(p);
+        grossRevenue += fin.subtotalAfterDiscount;
+        totalBom += fin.bomCost;
+        totalLaborPermits += fin.labor + fin.permit;
+        totalNetProfit += fin.netProfit;
+        totalKw += Number(p.systemKw) || 0;
+      });
+
+      const netMargin = grossRevenue > 0 ? (totalNetProfit / grossRevenue) * 100 : 0;
+      const activeCount = state.projects.filter((p) => p.status === 'Approved').length;
+      const completedCount = state.projects.filter((p) => p.status === 'Completed').length;
+      const quotedCount = state.projects.filter((p) => p.status === 'Quoted').length;
+
+      document.getElementById('kpiGrossRevenue').textContent = formatMoney(grossRevenue);
+      document.getElementById('kpiRevenueSub').textContent = `${realizedProjects.length} active/completed • ${quotedCount} open quotes`;
+      document.getElementById('kpiCogs').textContent = formatMoney(totalBom);
+      document.getElementById('kpiLaborPermits').textContent = formatMoney(totalLaborPermits);
+      document.getElementById('kpiNetProfit').textContent = formatMoney(totalNetProfit);
+      document.getElementById('kpiNetMarginBadge').textContent = `${netMargin.toFixed(1)}% Net`;
+      document.getElementById('kpiCapacityKw').textContent = `${totalKw.toFixed(2)} kWp`;
+      document.getElementById('kpiProjectCounts').textContent = `${activeCount} Active • ${completedCount} Completed`;
+
+      renderProjectProfitChart(state.projects);
+      renderCostMixDonut(totalBom, totalLaborPermits, Math.max(0, totalNetProfit), grossRevenue);
+      renderProfitLedger(filter);
+    }
+
+    function renderProjectProfitChart(projects) {
+      const container = document.getElementById('projectProfitChartContainer');
+      if (!container) return;
+
+      if (!projects.length) {
+        container.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">No projects to chart yet. Create a solar quotation to begin.</div>`;
+        return;
+      }
+
+      const maxVal = Math.max(
+        100000,
+        ...projects.map((p) => {
+          const f = computeProjectFinancials(p);
+          return Math.max(f.subtotalAfterDiscount, f.totalCost, Math.max(0, f.netProfit));
+        })
+      );
+
+      const barGroupWidth = 92;
+      const svgWidth = Math.max(460, projects.length * barGroupWidth + 70);
+      const svgHeight = 230;
+      const chartTop = 18;
+      const chartBottom = 182;
+      const chartHeight = chartBottom - chartTop;
+
+      let barsSvg = '';
+      projects.forEach((p, idx) => {
+        const f = computeProjectFinancials(p);
+        const xBase = 52 + idx * barGroupWidth;
+
+        const revH = Math.max(2, (f.subtotalAfterDiscount / maxVal) * chartHeight);
+        const costH = Math.max(2, (f.totalCost / maxVal) * chartHeight);
+        const profH = Math.max(2, (Math.max(0, f.netProfit) / maxVal) * chartHeight);
+
+        barsSvg += `
+          <g>
+            <rect x="${xBase}" y="${chartBottom - revH}" width="18" height="${revH}" rx="3" fill="#3b82f6">
+              <title>${p.clientName} — Revenue: ${formatMoney(f.subtotalAfterDiscount)}</title>
+            </rect>
+            <rect x="${xBase + 20}" y="${chartBottom - costH}" width="18" height="${costH}" rx="3" fill="#fbbf24">
+              <title>${p.clientName} — Total Cost: ${formatMoney(f.totalCost)}</title>
+            </rect>
+            <rect x="${xBase + 40}" y="${chartBottom - profH}" width="18" height="${profH}" rx="3" fill="${f.netProfit >= 0 ? '#10b981' : '#ef4444'}">
+              <title>${p.clientName} — Net Profit: ${formatMoney(f.netProfit)}</title>
+            </rect>
+            <text x="${xBase + 29}" y="${chartBottom + 16}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">${p.id}</text>
+            <text x="${xBase + 29}" y="${chartBottom + 29}" text-anchor="middle" font-size="9.5" fill="#94a3b8">${Number(p.systemKw).toFixed(1)} kWp</text>
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-56 min-w-[440px]">
+          <line x1="44" y1="${chartTop}" x2="44" y2="${chartBottom}" stroke="#e2e8f0" stroke-width="1" />
+          <line x1="44" y1="${chartBottom}" x2="${svgWidth - 10}" y2="${chartBottom}" stroke="#cbd5e1" stroke-width="1.2" />
+          <line x1="44" y1="${chartTop + chartHeight * 0.5}" x2="${svgWidth - 10}" y2="${chartTop + chartHeight * 0.5}" stroke="#f1f5f9" stroke-dasharray="4 4" />
+          <text x="38" y="${chartTop + 6}" text-anchor="end" font-size="9.5" fill="#94a3b8">${formatMoney(maxVal, true)}</text>
+          <text x="38" y="${chartTop + chartHeight * 0.5 + 3}" text-anchor="end" font-size="9.5" fill="#94a3b8">${formatMoney(maxVal * 0.5, true)}</text>
+          <text x="38" y="${chartBottom}" text-anchor="end" font-size="9.5" fill="#94a3b8">0</text>
+          ${barsSvg}
+        </svg>
+      `;
+    }
+
+    function renderCostMixDonut(bomCost, laborPermits, netProfit, grossRevenue) {
+      const container = document.getElementById('costMixDonutContainer');
+      const legend = document.getElementById('costMixLegend');
+      if (!container || !legend) return;
+
+      const total = bomCost + laborPermits + netProfit;
+      if (total <= 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 py-10">No realized project revenue yet</div>`;
+        legend.innerHTML = '';
+        return;
+      }
+
+      const r = 56;
+      const circ = 2 * Math.PI * r;
+      const pBom = bomCost / total;
+      const pOps = laborPermits / total;
+      const pProf = netProfit / total;
+
+      const segBom = pBom * circ;
+      const segOps = pOps * circ;
+      const segProf = pProf * circ;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 150 150" class="w-40 h-40">
+          <g transform="translate(75,75) rotate(-90)">
+            <circle r="${r}" fill="transparent" stroke="#f1f5f9" stroke-width="18" />
+            <circle r="${r}" fill="transparent" stroke="#f59e0b" stroke-width="18" stroke-dasharray="${segBom} ${circ}" stroke-dashoffset="0" />
+            <circle r="${r}" fill="transparent" stroke="#8b5cf6" stroke-width="18" stroke-dasharray="${segOps} ${circ}" stroke-dashoffset="${-segBom}" />
+            <circle r="${r}" fill="transparent" stroke="#10b981" stroke-width="18" stroke-dasharray="${segProf} ${circ}" stroke-dashoffset="${-(segBom + segOps)}" />
+          </g>
+          <text x="75" y="71" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">NET MARGIN</text>
+          <text x="75" y="87" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">${grossRevenue > 0 ? ((netProfit / grossRevenue) * 100).toFixed(1) : '0.0'}%</text>
+        </svg>
+      `;
+
+      legend.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Equipment & BOS (${(pBom * 100).toFixed(1)}%)</span>
+          <span class="font-semibold text-slate-800">${formatMoney(bomCost)}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>Labor & Permits (${(pOps * 100).toFixed(1)}%)</span>
+          <span class="font-semibold text-slate-800">${formatMoney(laborPermits)}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>True Net Profit (${(pProf * 100).toFixed(1)}%)</span>
+          <span class="font-bold text-emerald-700">${formatMoney(netProfit)}</span>
+        </div>
+      `;
+    }
+
+    function renderProfitLedger(filter) {
+      const tbody = document.getElementById('profitLedgerBody');
+      if (!tbody) return;
+
+      const list = state.projects.filter((p) => {
+        if (filter === 'ALL') return true;
+        return p.status === filter;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-sm text-slate-400">No matching projects found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map((p) => {
+          const f = computeProjectFinancials(p);
+          const statusBadge =
+            p.status === 'Completed'
+              ? 'bg-emerald-100 text-emerald-800'
+              : p.status === 'Approved'
+              ? 'bg-blue-100 text-blue-800'
+              : 'bg-amber-100 text-amber-800';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-900">${escapeHtml(p.clientName)}</div>
+                <div class="text-xs text-slate-500">${p.id} • ${escapeHtml(p.location || 'PH')} • ${Number(p.systemKw).toFixed(2)} kWp</div>
+              </td>
+              <td class="py-3 px-4">
+                <div class="text-xs font-medium text-slate-800">${escapeHtml(p.buildLabel || p.category)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(p.category)}</div>
+              </td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadge}">${p.status}</span>
+              </td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatMoney(f.subtotalAfterDiscount)}</td>
+              <td class="py-3 px-4 text-right text-slate-600">${formatMoney(f.bomCost)}</td>
+              <td class="py-3 px-4 text-right text-slate-600">${formatMoney(f.labor + f.permit)}</td>
+              <td class="py-3 px-4 text-right">
+                <span class="font-bold ${f.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatMoney(f.netProfit)}</span>
+                <span class="block text-[11px] text-slate-400">${f.netMarginPct.toFixed(1)}%</span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // TAB 2: PV SYSTEM BUILDS & BRANDS
+    function renderBuilds() {
+      const grid = document.getElementById('buildsGrid');
+      const catFilter = document.getElementById('buildCategoryFilter')?.value || 'ALL';
+      if (!grid) return;
+
+      const builds = state.builds.filter((b) => catFilter === 'ALL' || b.category === catFilter);
+      if (!builds.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">No PV system builds match this category.</div>`;
+        return;
+      }
+
+      grid.innerHTML = builds
+        .map((b) => {
+          const f = computeBuildFinancials(b);
+          const bomHtml = (b.bom || [])
+            .map((line) => {
+              const item = getInventoryItem(line.itemId);
+              const label = item ? `${line.qty} ${item.unit} ${item.name}` : `${line.qty}x ${line.itemId}`;
+              return `<li class="text-xs text-slate-600 flex justify-between gap-2"><span>• ${escapeHtml(label)}</span><span class="font-medium text-slate-800 shrink-0">${formatMoney((item ? item.unitCostPhp : 0) * line.qty)}</span></li>`;
+            })
+            .join('');
+
+          const typePill =
+            b.category === 'Commercial C&I'
+              ? 'bg-indigo-100 text-indigo-800'
+              : b.category === 'Residential Hybrid'
+              ? 'bg-emerald-100 text-emerald-800'
+              : 'bg-amber-100 text-amber-800';
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-amber-300 transition-all">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${typePill}">${escapeHtml(b.category)}</span>
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400">${Number(b.kw).toFixed(2)} kWp</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-3">${escapeHtml(b.name)}</h3>
+                <p class="text-xs font-semibold text-amber-700 mt-0.5">${escapeHtml(b.brand)}</p>
+                <p class="text-xs text-slate-500 mt-2">${escapeHtml(b.notes || '')}</p>
+
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Itemized BOM</div>
+                  <ul class="space-y-1">${bomHtml}</ul>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 space-y-3">
+                <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl">
+                  <div>
+                    <span class="text-slate-400 block">Labor + Permits</span>
+                    <span class="font-semibold text-slate-700">${formatMoney(f.labor + f.permit)}</span>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Total Cost</span>
+                    <span class="font-semibold text-slate-800">${formatMoney(f.totalCost)}</span>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Package Price</span>
+                    <span class="font-extrabold text-slate-900 text-sm">${formatMoney(f.sellPrice)}</span>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Est. Net Profit</span>
+                    <span class="font-bold ${f.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatMoney(f.netProfit)} (${f.marginPct.toFixed(1)}%)</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button onclick="openNewQuoteModal('${b.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs transition-colors">
+                    Use in Quote
+                  </button>
+                  <button onclick="openBuildModal('${b.id}')" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs">
+                    Edit
+                  </button>
+                  <button onclick="deleteBuild('${b.id}')" class="py-2 px-2.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-500 text-xs" title="Delete Build">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Build Modal CRUD
+    function openBuildModal(buildId = null) {
+      const form = document.getElementById('buildForm');
+      form.reset();
+      document.getElementById('bmBomRows').innerHTML = '';
+
+      if (buildId) {
+        const b = state.builds.find((x) => x.id === buildId);
+        if (!b) return;
+        document.getElementById('buildModalTitle').textContent = 'Edit PV System Build';
+        document.getElementById('bmEditId').value = b.id;
+        document.getElementById('bmName').value = b.name;
+        document.getElementById('bmBrand').value = b.brand;
+        document.getElementById('bmCategory').value = b.category;
+        document.getElementById('bmKw').value = b.kw;
+        document.getElementById('bmSellPricePhp').value = b.sellPricePhp;
+        document.getElementById('bmLaborPhp').value = b.laborPhp;
+        document.getElementById('bmPermitPhp').value = b.permitPhp;
+        document.getElementById('bmNotes').value = b.notes || '';
+        (b.bom || []).forEach((line) => addBuildBomRow(line.itemId, line.qty));
+      } else {
+        document.getElementById('buildModalTitle').textContent = 'New PV System Build & Brand';
+        document.getElementById('bmEditId').value = '';
+        document.getElementById('bmKw').value = '5.85';
+        document.getElementById('bmLaborPhp').value = '35000';
+        document.getElementById('bmPermitPhp').value = '25000';
+        document.getElementById('bmSellPricePhp').value = '310000';
+        addBuildBomRow(state.inventory[0]?.id || '', 10);
+      }
+
+      document.getElementById('buildModal').classList.remove('hidden');
+    }
+
+    function closeBuildModal() {
+      document.getElementById('buildModal').classList.add('hidden');
+    }
+
+    function addBuildBomRow(itemId = '', qty = 1) {
+      const container = document.getElementById('bmBomRows');
+      const rowId = 'bbom_' + Math.random().toString(36).slice(2, 8);
+      const options = state.inventory
+        .map((inv) => `<option value="${inv.id}" ${inv.id === itemId ? 'selected' : ''}>${escapeHtml(inv.name)} (${formatMoney(inv.unitCostPhp)})</option>`)
+        .join('');
+
+      const div = document.createElement('div');
+      div.id = rowId;
+      div.className = 'flex items-center gap-2';
+      div.innerHTML = `
+        <select class="bm-bom-item flex-1 text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2 bg-white">${options}</select>
+        <input type="number" min="1" step="1" value="${qty}" class="bm-bom-qty w-24 text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2 text-right" />
+        <button type="button" onclick="document.getElementById('${rowId}').remove()" class="p-2 text-slate-400 hover:text-rose-600">✕</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function saveBuildForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('bmEditId').value;
+      const bom = [];
+      document.querySelectorAll('#bmBomRows > div').forEach((row) => {
+        const itemId = row.querySelector('.bm-bom-item')?.value;
+        const qty = Number(row.querySelector('.bm-bom-qty')?.value) || 0;
+        if (itemId && qty > 0) bom.push({ itemId, qty });
+      });
+
+      const payload = {
+        id: editId || 'BLD-' + Math.floor(1000 + Math.random() * 9000),
+        name: document.getElementById('bmName').value.trim(),
+        brand: document.getElementById('bmBrand').value.trim(),
+        category: document.getElementById('bmCategory').value,
+        kw: Number(document.getElementById('bmKw').value) || 1,
+        sellPricePhp: Number(document.getElementById('bmSellPricePhp').value) || 0,
+        laborPhp: Number(document.getElementById('bmLaborPhp').value) || 0,
+        permitPhp: Number(document.getElementById('bmPermitPhp').value) || 0,
+        bom,
+        notes: document.getElementById('bmNotes').value.trim()
+      };
+
+      if (editId) {
+        const idx = state.builds.findIndex((b) => b.id === editId);
+        if (idx !== -1) state.builds[idx] = payload;
+      } else {
+        state.builds.unshift(payload);
+      }
+
+      saveState();
+      closeBuildModal();
+      renderBuilds();
+      showToast(`Saved PV build "${payload.name}".`, 'success');
+    }
+
+    function deleteBuild(id) {
+      state.builds = state.builds.filter((b) => b.id !== id);
+      saveState();
+      renderBuilds();
+      showToast('PV system build removed.', 'info');
+    }
+
+    // TAB 3: INTERACTIVE QUOTATION & PROJECT BUILDER
+    function renderQuotesList() {
+      const container = document.getElementById('quotesListContainer');
+      const filter = document.getElementById('quoteStatusFilter')?.value || 'ALL';
+      if (!container) return;
+
+      const list = state.projects.filter((p) => filter === 'ALL' || p.status === filter);
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">No quotations or projects match this filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((p) => {
+          const f = computeProjectFinancials(p);
+          const doneSteps = (p.checklist || []).filter((c) => c.done).length;
+          const totalSteps = (p.checklist || []).length || 1;
+          const pct = Math.round((doneSteps / totalSteps) * 100);
+
+          const badgeClass =
+            p.status === 'Completed'
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+              : p.status === 'Approved'
+              ? 'bg-blue-100 text-blue-800 border-blue-200'
+              : 'bg-amber-100 text-amber-900 border-amber-200';
+
+          const bomSummary = (p.bom || [])
+            .map((line) => {
+              const item = getInventoryItem(line.itemId);
+              return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">${line.qty} ${item ? item.unit : 'pcs'} ${item ? escapeHtml(item.name) : line.itemId}</span>`;
+            })
+            .join('');
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 print-card">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-400">${p.id}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">${p.status}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(p.category)}</span>
+                    <span class="text-xs font-bold text-amber-700">${Number(p.systemKw).toFixed(2)} kWp</span>
+                    ${p.stockDeducted ? '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Stock Deducted</span>' : '<span class="text-[11px] text-slate-400">Stock Not Yet Deducted</span>'}
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 mt-1.5">${escapeHtml(p.clientName)}</h3>
+                  <p class="text-xs text-slate-500">${escapeHtml(p.location || 'Philippines')} • Created ${p.createdAt || ''} • ${escapeHtml(p.buildLabel || '')}</p>
+                </div>
+
+                <div class="text-left sm:text-right">
+                  <div class="text-xs text-slate-400">Net Contract Value</div>
+                  <div class="text-xl font-extrabold text-slate-900">${formatMoney(f.clientTotal)}</div>
+                  <div class="text-xs font-bold ${f.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                    Net Profit: ${formatMoney(f.netProfit)} (${f.netMarginPct.toFixed(1)}%)
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">${bomSummary}</div>
+              ${p.notes ? `<p class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">${escapeHtml(p.notes)}</p>` : ''}
+
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-xs text-slate-600">
+                  <span>Install Progress: <strong>${pct}%</strong> (${doneSteps}/${totalSteps})</span>
+                  <button onclick="openProjectChecklist('${p.id}')" class="text-amber-700 hover:underline font-semibold">Open Checklist →</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                  ${p.status === 'Quoted' ? `<button onclick="approveProjectAndDeductStock('${p.id}')" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors">Approve & Deduct Stock</button>` : ''}
+                  ${p.status === 'Approved' ? `<button onclick="markProjectCompleted('${p.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors">Mark Completed</button>` : ''}
+                  <button onclick="openNewQuoteModal(null, '${p.id}')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs">Edit</button>
+                  <button onclick="deleteProject('${p.id}')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-500 text-xs">Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function openNewQuoteModal(presetBuildId = null, editProjectId = null) {
+      const form = document.getElementById('quoteForm');
+      form.reset();
+      document.getElementById('qmBomBody').innerHTML = '';
+
+      // Populate build selector
+      const buildSelect = document.getElementById('qmBuildSelect');
+      buildSelect.innerHTML =
+        `<option value="">-- Custom / Manual BOM --</option>` +
+        state.builds.map((b) => `<option value="${b.id}">${escapeHtml(b.name)} (${Number(b.kw).toFixed(2)} kWp • ${formatMoney(b.sellPricePhp)})</option>`).join('');
+
+      if (editProjectId) {
+        const p = state.projects.find((x) => x.id === editProjectId);
+        if (!p) return;
+        document.getElementById('quoteModalTitle').textContent = `Edit Quote / Project (${p.id})`;
+        document.getElementById('qmEditId').value = p.id;
+        document.getElementById('qmClientName').value = p.clientName;
+        document.getElementById('qmLocation').value = p.location || '';
+        document.getElementById('qmCategory').value = p.category;
+        document.getElementById('qmStatus').value = p.status;
+        document.getElementById('qmBuildSelect').value = p.buildId || '';
+        document.getElementById('qmSystemKw').value = p.systemKw;
+        document.getElementById('qmLaborPhp').value = p.laborPhp;
+        document.getElementById('qmPermitPhp').value = p.permitPhp;
+        document.getElementById('qmSellPricePhp').value = p.sellPricePhp;
+        document.getElementById('qmDiscountPhp').value = p.discountPhp || 0;
+        document.getElementById('qmTaxPct').value = p.taxPct || 0;
+        document.getElementById('qmNotes').value = p.notes || '';
+        (p.bom || []).forEach((line) => addQuoteBomRow(line.itemId, line.qty));
+      } else {
+        document.getElementById('quoteModalTitle').textContent = 'New Solar Quotation & Project';
+        document.getElementById('qmEditId').value = '';
+        document.getElementById('qmStatus').value = 'Quoted';
+        document.getElementById('qmDiscountPhp').value = '0';
+        document.getElementById('qmTaxPct').value = '0';
+
+        const chosenBuildId = presetBuildId || state.builds[0]?.id || '';
+        document.getElementById('qmBuildSelect').value = chosenBuildId;
+        if (chosenBuildId) {
+          applyPresetBuildToQuote();
+        } else {
+          document.getElementById('qmSystemKw').value = '5.85';
+          document.getElementById('qmLaborPhp').value = '35000';
+          document.getElementById('qmPermitPhp').value = '25000';
+          document.getElementById('qmSellPricePhp').value = '300000';
+          addQuoteBomRow(state.inventory[0]?.id || '', 10);
+        }
+      }
+
+      recalcQuotePreview();
+      document.getElementById('quoteModal').classList.remove('hidden');
+    }
+
+    function closeQuoteModal() {
+      document.getElementById('quoteModal').classList.add('hidden');
+    }
+
+    function onQuoteCategoryChange() {
+      const cat = document.getElementById('qmCategory').value;
+      const matching = state.builds.find((b) => b.category === cat);
+      if (matching) {
+        document.getElementById('qmBuildSelect').value = matching.id;
+        applyPresetBuildToQuote();
+      }
+    }
+
+    function applyPresetBuildToQuote() {
+      const buildId = document.getElementById('qmBuildSelect').value;
+      const b = state.builds.find((x) => x.id === buildId);
+      if (!b) return;
+
+      document.getElementById('qmCategory').value = b.category;
+      document.getElementById('qmSystemKw').value = b.kw;
+      document.getElementById('qmLaborPhp').value = b.laborPhp;
+      document.getElementById('qmPermitPhp').value = b.permitPhp;
+      document.getElementById('qmSellPricePhp').value = b.sellPricePhp;
+      document.getElementById('qmNotes').value = b.notes || '';
+
+      const tbody = document.getElementById('qmBomBody');
+      tbody.innerHTML = '';
+      (b.bom || []).forEach((line) => addQuoteBomRow(line.itemId, line.qty));
+      recalcQuotePreview();
+    }
+
+    function addQuoteBomRow(itemId = '', qty = 1) {
+      const tbody = document.getElementById('qmBomBody');
+      const rowId = 'qbom_' + Math.random().toString(36).slice(2, 8);
+      const defaultItem = getInventoryItem(itemId) || state.inventory[0];
+      const options = state.inventory
+        .map((inv) => `<option value="${inv.id}" ${inv.id === (defaultItem && defaultItem.id) ? 'selected' : ''}>${escapeHtml(inv.name)}</option>`)
+        .join('');
+
+      const tr = document.createElement('tr');
+      tr.id = rowId;
+      tr.innerHTML = `
+        <td class="py-2 px-3">
+          <select onchange="recalcQuotePreview()" class="qm-bom-item w-full text-xs sm:text-sm rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white">${options}</select>
+        </td>
+        <td class="py-2 px-3 text-right">
+          <input type="number" min="1" step="1" value="${qty}" oninput="recalcQuotePreview()" class="qm-bom-qty w-20 text-xs sm:text-sm rounded-lg border border-slate-200 px-2 py-1.5 text-right font-semibold" />
+        </td>
+        <td class="qm-bom-stock py-2 px-3 text-right text-xs font-medium text-slate-600">0</td>
+        <td class="qm-bom-unit py-2 px-3 text-right text-xs text-slate-600">₱0</td>
+        <td class="qm-bom-line py-2 px-3 text-right text-xs font-bold text-slate-800">₱0</td>
+        <td class="py-2 px-2 text-center">
+          <button type="button" onclick="document.getElementById('${rowId}').remove(); recalcQuotePreview();" class="text-slate-400 hover:text-rose-600 text-xs">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+      recalcQuotePreview();
+    }
+
+    function collectQuoteFormBom() {
+      const bom = [];
+      document.querySelectorAll('#qmBomBody > tr').forEach((tr) => {
+        const itemId = tr.querySelector('.qm-bom-item')?.value;
+        const qty = Number(tr.querySelector('.qm-bom-qty')?.value) || 0;
+        if (itemId && qty > 0) bom.push({ itemId, qty });
+      });
+      return bom;
+    }
+
+    function recalcQuotePreview() {
+      let bomCost = 0;
+      document.querySelectorAll('#qmBomBody > tr').forEach((tr) => {
+        const itemId = tr.querySelector('.qm-bom-item')?.value;
+        const qty = Number(tr.querySelector('.qm-bom-qty')?.value) || 0;
+        const item = getInventoryItem(itemId);
+        const unitCost = item ? Number(item.unitCostPhp) : 0;
+        const stockQty = item ? Number(item.qty) : 0;
+        const lineCost = unitCost * qty;
+        bomCost += lineCost;
+
+        const stockCell = tr.querySelector('.qm-bom-stock');
+        if (stockCell) {
+          stockCell.textContent = `${stockQty} ${item ? item.unit : ''}`;
+          stockCell.className = `qm-bom-stock py-2 px-3 text-right text-xs font-semibold ${stockQty < qty ? 'text-rose-600' : 'text-emerald-700'}`;
+        }
+        const unitCell = tr.querySelector('.qm-bom-unit');
+        if (unitCell) unitCell.textContent = formatMoney(unitCost);
+        const lineCell = tr.querySelector('.qm-bom-line');
+        if (lineCell) lineCell.textContent = formatMoney(lineCost);
+      });
+
+      const labor = Number(document.getElementById('qmLaborPhp').value) || 0;
+      const permit = Number(document.getElementById('qmPermitPhp').value) || 0;
+      const totalCost = bomCost + labor + permit;
+
+      const sellPrice = Number(document.getElementById('qmSellPricePhp').value) || 0;
+      const discount = Number(document.getElementById('qmDiscountPhp').value) || 0;
+      const taxPct = Number(document.getElementById('qmTaxPct').value) || 0;
+
+      const subtotal = Math.max(0, sellPrice - discount);
+      const clientTotal = subtotal * (1 + taxPct / 100);
+      const netProfit = subtotal - totalCost;
+      const marginPct = subtotal > 0 ? (netProfit / subtotal) * 100 : 0;
+
+      document.getElementById('qmMarginPct').value = marginPct.toFixed(1);
+      document.getElementById('qmPreviewBom').textContent = formatMoney(bomCost);
+      document.getElementById('qmPreviewOps').textContent = formatMoney(labor + permit);
+      document.getElementById('qmPreviewTotalCost').textContent = formatMoney(totalCost);
+      document.getElementById('qmPreviewClientTotal').textContent = formatMoney(clientTotal);
+
+      const profitEl = document.getElementById('qmPreviewNetProfit');
+      profitEl.textContent = `${formatMoney(netProfit)} (${marginPct.toFixed(1)}%)`;
+      profitEl.className = `text-sm sm:text-base font-bold ${netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+
+    function recalcQuoteFromMargin() {
+      const marginPct = Number(document.getElementById('qmMarginPct').value) || 0;
+      const bom = collectQuoteFormBom();
+      const totalCost = computeBomCostPhp(bom) + (Number(document.getElementById('qmLaborPhp').value) || 0) + (Number(document.getElementById('qmPermitPhp').value) || 0);
+      const discount = Number(document.getElementById('qmDiscountPhp').value) || 0;
+
+      // margin = (subtotal - totalCost) / subtotal => subtotal = totalCost / (1 - margin/100)
+      const denom = Math.max(0.15, 1 - marginPct / 100);
+      const targetSubtotal = totalCost / denom;
+      const suggestedSell = Math.round((targetSubtotal + discount) / 500) * 500;
+      document.getElementById('qmSellPricePhp').value = Math.max(0, suggestedSell);
+      recalcQuotePreview();
+    }
+
+    function saveQuoteForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('qmEditId').value;
+      const bom = collectQuoteFormBom();
+      const status = document.getElementById('qmStatus').value;
+      const buildId = document.getElementById('qmBuildSelect').value;
+      const buildObj = state.builds.find((b) => b.id === buildId);
+
+      let existing = editId ? state.projects.find((p) => p.id === editId) : null;
+      const projectId = editId || 'PRJ-' + Math.floor(1004 + Math.random() * 8995);
+
+      const projectData = {
+        id: projectId,
+        clientName: document.getElementById('qmClientName').value.trim(),
+        location: document.getElementById('qmLocation').value.trim(),
+        category: document.getElementById('qmCategory').value,
+        status,
+        createdAt: existing?.createdAt || new Date().toISOString().slice(0, 10),
+        buildId: buildId || '',
+        buildLabel: buildObj ? `${buildObj.kw} kWp ${buildObj.brand}` : `${document.getElementById('qmSystemKw').value} kWp Custom PV`,
+        systemKw: Number(document.getElementById('qmSystemKw').value) || 1,
+        bom,
+        laborPhp: Number(document.getElementById('qmLaborPhp').value) || 0,
+        permitPhp: Number(document.getElementById('qmPermitPhp').value) || 0,
+        sellPricePhp: Number(document.getElementById('qmSellPricePhp').value) || 0,
+        discountPhp: Number(document.getElementById('qmDiscountPhp').value) || 0,
+        taxPct: Number(document.getElementById('qmTaxPct').value) || 0,
+        notes: document.getElementById('qmNotes').value.trim(),
+        stockDeducted: existing?.stockDeducted || false,
+        checklist: existing?.checklist || DEFAULT_CHECKLIST_TEMPLATE.map((s) => ({ ...s }))
+      };
+
+      // If status is Approved or Completed and stock hasn't been deducted yet, deduct now
+      if ((status === 'Approved' || status === 'Completed') && !projectData.stockDeducted) {
+        deductBomFromInventory(projectData);
+        projectData.stockDeducted = true;
+      }
+
+      if (existing) {
+        const idx = state.projects.findIndex((p) => p.id === editId);
+        state.projects[idx] = projectData;
+      } else {
+        state.projects.unshift(projectData);
+        state.settings.selectedSetupProjectId = projectData.id;
+      }
+
+      saveState();
+      closeQuoteModal();
+      renderAll();
+      showToast(`Saved ${projectData.id} for ${projectData.clientName}.`, 'success');
+    }
+
+    function deductBomFromInventory(project) {
+      const today = new Date().toISOString().slice(0, 10);
+      (project.bom || []).forEach((line) => {
+        const item = getInventoryItem(line.itemId);
+        if (!item) return;
+        const qtyNeeded = Number(line.qty) || 0;
+        item.qty = Math.max(0, Number(item.qty) - qtyNeeded);
+
+        state.stockLogs.unshift({
+          date: today,
+          type: 'DEDUCTION',
+          itemId: item.id,
+          itemName: item.name,
+          qtyDelta: -qtyNeeded,
+          ref: `${project.id} (${project.clientName})`
+        });
+      });
+    }
+
+    function approveProjectAndDeductStock(projectId) {
+      const p = state.projects.find((x) => x.id === projectId);
+      if (!p) return;
+      if (!p.stockDeducted) {
+        deductBomFromInventory(p);
+        p.stockDeducted = true;
+      }
+      p.status = 'Approved';
+      state.settings.selectedSetupProjectId = p.id;
+      saveState();
+      renderAll();
+      showToast(`${p.id} approved! BOM stock automatically deducted from inventory.`, 'success');
+    }
+
+    function markProjectCompleted(projectId) {
+      const p = state.projects.find((x) => x.id === projectId);
+      if (!p) return;
+      if (!p.stockDeducted) {
+        deductBomFromInventory(p);
+        p.stockDeducted = true;
+      }
+      p.status = 'Completed';
+      saveState();
+      renderAll();
+      showToast(`${p.id} marked as Completed & Commissioned.`, 'success');
+    }
+
+    function deleteProject(projectId) {
+      state.projects = state.projects.filter((p) => p.id !== projectId);
+      if (state.settings.selectedSetupProjectId === projectId) {
+        state.settings.selectedSetupProjectId = state.projects[0]?.id || '';
+      }
+      saveState();
+      renderAll();
+      showToast(`Removed ${projectId}.`, 'info');
+    }
+
+    // TAB 4: INVENTORY & BOS STOCK
+    function renderInventory() {
+      const tbody = document.getElementById('inventoryTableBody');
+      const logsBody = document.getElementById('stockLogsBody');
+      if (!tbody || !logsBody) return;
+
+      const search = (document.getElementById('inventorySearch')?.value || '').toLowerCase().trim();
+      const cat = document.getElementById('inventoryCategoryFilter')?.value || 'ALL';
+
+      let totalValue = 0;
+      let lowCount = 0;
+      state.inventory.forEach((item) => {
+        totalValue += (Number(item.unitCostPhp) || 0) * (Number(item.qty) || 0);
+        if (Number(item.qty) <= Number(item.reorderLevel)) lowCount++;
+      });
+
+      document.getElementById('invTotalValue').textContent = formatMoney(totalValue);
+      document.getElementById('invLowCount').textContent = `${lowCount} item${lowCount === 1 ? '' : 's'}`;
+      document.getElementById('invDeductionCount').textContent = `${state.stockLogs.length} movement${state.stockLogs.length === 1 ? '' : 's'}`;
+
+      const filtered = state.inventory.filter((item) => {
+        const matchesCat = cat === 'ALL' || item.category === cat;
+        const matchesSearch =
+          !search ||
+          item.name.toLowerCase().includes(search) ||
+          (item.brand || '').toLowerCase().includes(search) ||
+          item.id.toLowerCase().includes(search);
+        return matchesCat && matchesSearch;
+      });
+
+      tbody.innerHTML = filtered
+        .map((item) => {
+          const isLow = Number(item.qty) <= Number(item.reorderLevel);
+          const lineVal = (Number(item.unitCostPhp) || 0) * (Number(item.qty) || 0);
+
+          return `
+            <tr class="hover:bg-slate-50/80 ${isLow ? 'bg-rose-50/40' : ''}">
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-900">${escapeHtml(item.name)}</div>
+                <div class="text-xs text-slate-500">${item.id} • ${escapeHtml(item.brand || '')}</div>
+              </td>
+              <td class="py-3 px-4">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${escapeHtml(item.category)}</span>
+              </td>
+              <td class="py-3 px-4 text-right font-medium text-slate-700">${formatMoney(item.unitCostPhp)}</td>
+              <td class="py-3 px-4 text-right">
+                <span class="font-bold ${isLow ? 'text-rose-600' : 'text-slate-900'}">${item.qty}</span>
+                <span class="text-xs text-slate-400"> ${escapeHtml(item.unit || 'pcs')}</span>
+                ${isLow ? '<span class="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">LOW</span>' : ''}
+              </td>
+              <td class="py-3 px-4 text-right text-xs text-slate-500">${item.reorderLevel}</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">${formatMoney(lineVal)}</td>
+              <td class="py-3 px-4 text-center">
+                <div class="inline-flex items-center gap-1">
+                  <button onclick="adjustStockQty('${item.id}', -1)" class="w-7 h-7 rounded-lg border border-slate-200 hover:bg-slate-100 font-bold text-slate-700">-</button>
+                  <button onclick="adjustStockQty('${item.id}', 5)" class="px-2 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs">+5</button>
+                  <button onclick="openInventoryModal('${item.id}')" class="px-2 h-7 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-medium">Edit</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      if (!state.stockLogs.length) {
+        logsBody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs">No stock movements recorded yet.</td></tr>`;
+      } else {
+        logsBody.innerHTML = state.stockLogs
+          .map((log) => {
+            const isDed = Number(log.qtyDelta) < 0;
+            return `
+              <tr>
+                <td class="py-2.5 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(log.date)}</td>
+                <td class="py-2.5 px-4">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isDed ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(log.type)}</span>
+                </td>
+                <td class="py-2.5 px-4 font-medium text-slate-800">${escapeHtml(log.itemName)}</td>
+                <td class="py-2.5 px-4 text-right font-bold ${isDed ? 'text-rose-600' : 'text-emerald-700'}">${Number(log.qtyDelta) > 0 ? '+' : ''}${log.qtyDelta}</td>
+                <td class="py-2.5 px-4 text-xs text-slate-600">${escapeHtml(log.ref || '')}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function adjustStockQty(itemId, delta) {
+      const item = getInventoryItem(itemId);
+      if (!item) return;
+      const nextQty = Math.max(0, Number(item.qty) + Number(delta));
+      const actualDelta = nextQty - Number(item.qty);
+      if (actualDelta === 0) return;
+
+      item.qty = nextQty;
+      state.stockLogs.unshift({
+        date: new Date().toISOString().slice(0, 10),
+        type: actualDelta > 0 ? 'RESTOCK' : 'ADJUSTMENT',
+        itemId: item.id,
+        itemName: item.name,
+        qtyDelta: actualDelta,
+        ref: 'Manual stock adjustment'
+      });
+      saveState();
+      renderInventory();
+      showToast(`${item.name}: stock now ${item.qty} ${item.unit}.`, 'info');
+    }
+
+    function openInventoryModal(itemId = null) {
+      document.getElementById('inventoryForm').reset();
+      if (itemId) {
+        const item = getInventoryItem(itemId);
+        if (!item) return;
+        document.getElementById('invModalTitle').textContent = 'Edit Inventory Item';
+        document.getElementById('imEditId').value = item.id;
+        document.getElementById('imName').value = item.name;
+        document.getElementById('imBrand').value = item.brand || '';
+        document.getElementById('imCategory').value = item.category;
+        document.getElementById('imUnit').value = item.unit || 'pcs';
+        document.getElementById('imUnitCostPhp').value = item.unitCostPhp;
+        document.getElementById('imQty').value = item.qty;
+        document.getElementById('imReorder').value = item.reorderLevel;
+      } else {
+        document.getElementById('invModalTitle').textContent = 'Add New Stock Item';
+        document.getElementById('imEditId').value = '';
+        document.getElementById('imUnit').value = 'pcs';
+        document.getElementById('imReorder').value = '5';
+      }
+      document.getElementById('inventoryModal').classList.remove('hidden');
+    }
+
+    function closeInventoryModal() {
+      document.getElementById('inventoryModal').classList.add('hidden');
+    }
+
+    function saveInventoryForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('imEditId').value;
+      const existing = editId ? getInventoryItem(editId) : null;
+      const newQty = Number(document.getElementById('imQty').value) || 0;
+
+      const payload = {
+        id: editId || 'INV-' + Math.floor(1000 + Math.random() * 8999),
+        name: document.getElementById('imName').value.trim(),
+        brand: document.getElementById('imBrand').value.trim(),
+        category: document.getElementById('imCategory').value,
+        unit: document.getElementById('imUnit').value.trim() || 'pcs',
+        unitCostPhp: Number(document.getElementById('imUnitCostPhp').value) || 0,
+        qty: newQty,
+        reorderLevel: Number(document.getElementById('imReorder').value) || 0
+      };
+
+      if (existing) {
+        const diff = newQty - Number(existing.qty);
+        if (diff !== 0) {
+          state.stockLogs.unshift({
+            date: new Date().toISOString().slice(0, 10),
+            type: diff > 0 ? 'RESTOCK' : 'ADJUSTMENT',
+            itemId: payload.id,
+            itemName: payload.name,
+            qtyDelta: diff,
+            ref: 'Inventory edit'
+          });
+        }
+        const idx = state.inventory.findIndex((i) => i.id === editId);
+        state.inventory[idx] = payload;
+      } else {
+        state.inventory.unshift(payload);
+        if (newQty > 0) {
+          state.stockLogs.unshift({
+            date: new Date().toISOString().slice(0, 10),
+            type: 'RESTOCK',
+            itemId: payload.id,
+            itemName: payload.name,
+            qtyDelta: newQty,
+            ref: 'Initial stock entry'
+          });
+        }
+      }
+
+      saveState();
+      closeInventoryModal();
+      renderInventory();
+      showToast(`Saved stock item "${payload.name}".`, 'success');
+    }
+
+    // TAB 5: PV INSTALLATION SETUP & CHECKLIST
+    function openProjectChecklist(projectId) {
+      state.settings.selectedSetupProjectId = projectId;
+      saveState();
+      switchTab('setup');
+    }
+
+    function renderInstallationSetup() {
+      const select = document.getElementById('setupProjectSelect');
+      const container = document.getElementById('checklistItemsContainer');
+      if (!select || !container) return;
+
+      if (!state.projects.length) {
+        select.innerHTML = `<option value="">No projects available</option>`;
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Create a solar project first to track installation milestones.</div>`;
+        return;
+      }
+
+      if (!state.projects.some((p) => p.id === state.settings.selectedSetupProjectId)) {
+        state.settings.selectedSetupProjectId = state.projects[0].id;
+      }
+
+      select.innerHTML = state.projects
+        .map((p) => `<option value="${p.id}" ${p.id === state.settings.selectedSetupProjectId ? 'selected' : ''}>${p.id} — ${escapeHtml(p.clientName)} (${Number(p.systemKw).toFixed(2)} kWp)</option>`)
+        .join('');
+
+      const proj = state.projects.find((p) => p.id === state.settings.selectedSetupProjectId) || state.projects[0];
+      if (!proj.checklist || !proj.checklist.length) {
+        proj.checklist = DEFAULT_CHECKLIST_TEMPLATE.map((s) => ({ ...s }));
+      }
+
+      const doneCount = proj.checklist.filter((c) => c.done).length;
+      const totalCount = proj.checklist.length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      document.getElementById('setupProjectTitle').textContent = `${proj.clientName} (${proj.id})`;
+      document.getElementById('setupProjectMeta').textContent = `${escapeHtml(proj.category)} • ${Number(proj.systemKw).toFixed(2)} kWp • Status: ${proj.status}`;
+      document.getElementById('setupProgressPct').textContent = `${pct}%`;
+      document.getElementById('setupProgressBar').style.width = `${pct}%`;
+
+      container.innerHTML = proj.checklist
+        .map((step, idx) => {
+          return `
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border ${step.done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200 hover:border-amber-300'} cursor-pointer transition-all">
+              <input type="checkbox" ${step.done ? 'checked' : ''} onchange="toggleChecklistStep('${proj.id}', ${idx})" class="mt-1 w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(step.phase)}</span>
+                </div>
+                <div class="text-sm font-medium mt-1 ${step.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(step.task)}</div>
+              </div>
+            </label>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleChecklistStep(projectId, stepIdx) {
+      const proj = state.projects.find((p) => p.id === projectId);
+      if (!proj || !proj.checklist || !proj.checklist[stepIdx]) return;
+      proj.checklist[stepIdx].done = !proj.checklist[stepIdx].done;
+
+      const allDone = proj.checklist.every((c) => c.done);
+      if (allDone && proj.status === 'Approved') {
+        proj.status = 'Completed';
+        showToast(`All installation steps completed! ${proj.id} marked Completed.`, 'success');
+      }
+
+      saveState();
+      renderInstallationSetup();
+      renderDashboard();
+      renderQuotesList();
+    }
+
+    function addCustomChecklistStep() {
+      const proj = state.projects.find((p) => p.id === state.settings.selectedSetupProjectId);
+      if (!proj) return;
+
+      const phase = document.getElementById('newStepPhase').value;
+      const task = document.getElementById('newStepLabel').value.trim();
+      if (!task) {
+        showToast('Please enter a checklist task description.', 'error');
+        return;
+      }
+
+      if (!proj.checklist) proj.checklist = [];
+      proj.checklist.push({ phase, task, done: false });
+      document.getElementById('newStepLabel').value = '';
+      saveState();
+      renderInstallationSetup();
+      showToast('Added custom installation checklist step.', 'success');
+    }
+
+    // Toast & Escaping Utilities
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const colorMap = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        info: 'bg-slate-900 text-slate-100 border-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto max-w-sm px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab(state.settings.activeTab || 'dashboard');
+      renderAll();
+    });
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('Service worker registration failed:', err);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
